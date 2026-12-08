@@ -143,7 +143,7 @@ def test_keydes_default_language_is_chinese():
     assert "将输入乘以常量" in description
 
 
-def test_keydes_renders_instance_values_into_the_template():
+def test_keydes_module_renders_instance_values_into_the_description():
     library = KeydesLibrary()
     block = Block(
         sid="1",
@@ -153,17 +153,17 @@ def test_keydes_renders_instance_values_into_the_template():
     )
     key, description = library.describe(block, "en")
     assert key == "Gain"
-    assert "100" in description
-    assert "matrix product" in description
+    assert "Value by which to multiply the input = 100" in description
+    assert "Specify the multiplication mode = Matrix(K*u)" in description
     assert "{" not in description
 
 
-def test_keydes_uses_the_english_template_for_parameter_names():
+def test_keydes_chinese_module_binds_english_parameter_names():
     library = KeydesLibrary()
     block = Block(sid="1", name="Gain", block_type="Gain", parameters={"Gain": "3.5"})
     _, description = library.describe(block, "zh-CN")
     assert "将输入乘以常量" in description
-    assert "3.5" in description
+    assert "要与输入相乘的值 = 3.5" in description
     assert "{" not in description
 
 
@@ -180,11 +180,12 @@ def test_keydes_matches_documented_parameter_names_to_slx_names():
         },
     )
     _, description = library.describe(block, "en")
+    assert "Table of output values" in description
     assert "Tbl" in description
     assert "[1 2 3]" in description
 
 
-def test_keydes_leaves_blocks_without_a_template_undescribed():
+def test_keydes_leaves_blocks_without_a_description_module_undescribed():
     library = KeydesLibrary()
     unlinked = Block(
         sid="1",

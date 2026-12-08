@@ -1,0 +1,188 @@
+# -*- coding: utf-8 -*-
+# 由 scripts/matlab/gen_slxkeydes_py.py 依据 matlab/simulink/slxhelp 生成，请勿手改。
+# 文本来源：matlab/simulink/slxhelp/zh/Vision HDL Toolbox/Geometric Transforms/Birds_Eye_View.md
+"""块描述：visionhdl.BirdsEyeView（Vision HDL Toolbox，中文）。
+
+key 由块本身算出（source_type）；describe(values) 拿这一实例的参数值拼出
+模块表达式：做什么、端口、特性、每个参数取什么值。句子都取自帮助文档。
+"""
+from __future__ import annotations
+
+KEY = "visionhdl.BirdsEyeView"
+TITLE = "Birds-Eye View"
+TOOLBOX = "Vision HDL Toolbox"
+KIND = "source_type"
+LANG = "zh"
+SOURCE_DOCS = (
+    "Vision HDL Toolbox/Geometric Transforms/Birds_Eye_View.md",
+)
+
+# 帮助原文：标题下的一句话用途
+SUMMARY = "将前视摄像头图像变换为俯视图"
+# 帮助原文：描述正文（段落与列表，压成一段）
+ABOUT = "Birds-Eye View 模块将前视摄像头图像扭曲为俯视图。它使用支持 HDL 代码生成的硬件高效架构。 您必须提供描述该变换的单应矩阵。此矩阵可根据物理摄像头属性计算，或通过分析摄像头拍摄的网格图案图像凭经验推导。模块使用该矩阵计算每个像素的变换后坐标。该变换不在像素位置之间进行插值。而是将结果舍入到最近的坐标。 模块对输入图像中消失点下方的梯形区域进行操作。这些图像显示了为变换选择的输入区域以及生成的俯视图。 您可以指定变换区域中的行数以及输出帧的大小。"
+
+# 端口：(名称, 方向, 说明)
+PORTS = (
+    ("pixel", "input", "输入像素流 scalar"),
+    ("ctrl", "input", "与像素流关联的控制信号 pixelcontrol bus"),
+    ("pixel", "output", "输出像素流 scalar"),
+    ("ctrl", "output", "与像素流关联的控制信号 pixelcontrol bus"),
+)
+
+PORT_LIMIT = 40
+
+# 帮助原文：模块特性（表格首列）
+TRAITS = ()
+
+# 参数：(实例参数名, 显示名, 含义, 类别, 文档默认值)
+# 类别：toggle 开关量 / choice 选择量 / value 要填值或数据 / action 按钮
+# 文档取值不在这里重复：每种取值都写在 _describe_params() 自己的分支上
+PARAMS = (
+    ("Homography matrix", "Homography matrix", "从摄像头参数推导的变换函数", "value", "[0.000100990123328 0 0;0.000412396945637 0.001302203393162 1.293171994e-06;-0.103019798961327 -0.255811259450009 -0.000222053779501]"),
+    ("Maximum buffer size, in pixels", "Maximum buffer size, in pixels", "要缓冲的输入像素数", "value", "40000"),
+    ("Number of input lines to buffer", "Number of input lines to buffer", "要变换的行数", "value", "54"),
+    ("Output active pixels", "Output active pixels", "输出帧的水平大小", "value", "640"),
+    ("Output active lines", "Output active lines", "输出帧的垂直大小", "value", "700"),
+)
+
+
+def _get(values, name):
+    """取实例参数值：参数名大小写、空白不敏感；没有就返回 None。"""
+    for key, value in (values or {}).items():
+        if str(key).strip().casefold() == name.casefold():
+            return value
+    return None
+
+
+def _on(value):
+    """开关量：实例里可能写 on/off、true/false、1/0。"""
+    return value is True or str(value).strip().casefold() in ("on", "1", "true", "yes", "开")
+
+
+def _same(value, wanted):
+    """选择量比较：忽略空白和大小写，Slx 与对话框的写法可能有空格差。"""
+    return "".join(str(value).split()).casefold() == "".join(wanted.split()).casefold()
+
+
+def _one(value):
+    """一个取值写进句子：压成一行，避免长表格把描述撑爆。"""
+    text = " ".join(str(value).split())
+    return text[:120].rstrip() + "…" if len(text) > 120 else text
+
+
+def _ports_text():
+    """端口一句：几个口、名字、方向与帮助原文的说明。"""
+    if not PORTS:
+        return "块无外部端口" if LANG == "zh" else "No external ports"
+    if LANG == "zh":
+        sides = {"input": "输入", "output": "输出", "conn": "连接输入", "lconn": "连接输入", "rconn": "连接输出"}
+        head = f"{len(PORTS)} 个端口"
+        joiner = "、"; sep = "；"
+    else:
+        sides = {"input": "input", "output": "output", "conn": "connection", "lconn": "connection", "rconn": "connection"}
+        head = f"{len(PORTS)} port(s)"
+        joiner = ", "; sep = "; "
+    groups = []
+    for name, direction, summary in PORTS:
+        text = _cut(summary.split(" | ")[0].rstrip("，,、;； "))
+        mark = (direction, text)
+        if groups and groups[-1][0] == mark:
+            groups[-1][1].append(name)
+        else:
+            groups.append([mark, [name]])
+    detail = []
+    for (direction, text), names in groups:
+        side = sides.get(direction, direction)
+        label = "、".join(names)
+        if text:
+            detail.append(f"{label}（{side}，{text}）" if LANG == "zh" else f"{label} ({side}: {text})")
+        else:
+            detail.append(f"{label}（{side}）" if LANG == "zh" else f"{label} ({side})")
+    return head + sep + joiner.join(detail)
+
+
+def _cut(text):
+    """端口说明取头一段，超长按词边界截断，不从词中间切。"""
+    if len(text) <= PORT_LIMIT:
+        return text
+    cut = text[:PORT_LIMIT]
+    space = cut.rfind(" ")
+    return cut[:space] if space > 12 else cut
+
+
+def _traits_text():
+    """特性一句：帮助页「模块特性」表里与行为有关的项。"""
+    if not TRAITS:
+        return ""
+    return ("特性：" if LANG == "zh" else "Characteristics: ") + ("、".join(TRAITS) if LANG == "zh" else ", ".join(TRAITS))
+
+
+def describe(values=None):
+    """按这一实例的参数值返回模块表达式（一段话）。"""
+    values = values or {}
+    parts = []
+    if SUMMARY:
+        parts.append(SUMMARY)
+    if ABOUT and ABOUT != SUMMARY:
+        parts.append(ABOUT)
+    parts.append(_ports_text())
+    traits = _traits_text()
+    if traits:
+        parts.append(traits)
+    _describe_params(values, parts)
+    return _join(parts)
+
+
+def _join(parts):
+    """句间用分号，去掉重复的句末标点，压成一行。"""
+    cleaned = []
+    for part in parts:
+        text = " ".join(str(part or "").split())
+        for mark in "。！？；，、：":
+            text = text.replace(mark + " ", mark)
+        if text and text[-1] in "。．.;；,，、":
+            if " = " not in text or text[-1] in "。．；，、":
+                text = text[:-1].rstrip()
+        if text:
+            cleaned.append(text)
+    if not cleaned:
+        return ""
+    sep = "；" if LANG == "zh" else "; "
+    end = "。" if LANG == "zh" else "."
+    return sep.join(cleaned) + end
+
+
+def _describe_params(values, parts):
+    """每个参数一段：开关量与选择量走文档取值分支，要填值的取实例值。"""
+    # Homography matrix：要填值或数据，取实例值或占位符
+    _v = _get(values, "Homography matrix")
+    if _v in (None, ''):
+        parts.append("从摄像头参数推导的变换函数 = [0.000100990123328 0 0;0.000412396945637 0.001302203393162 1.293171994e-06;-0.103019798961327 -0.255811259450009 -0.000222053779501]")
+    else:
+        parts.append("从摄像头参数推导的变换函数 = " + _one(_v))
+    # Maximum buffer size, in pixels：要填值或数据，取实例值或占位符
+    _v = _get(values, "Maximum buffer size, in pixels")
+    if _v in (None, ''):
+        parts.append("要缓冲的输入像素数 = 40000")
+    else:
+        parts.append("要缓冲的输入像素数 = " + _one(_v))
+    # Number of input lines to buffer：要填值或数据，取实例值或占位符
+    _v = _get(values, "Number of input lines to buffer")
+    if _v in (None, ''):
+        parts.append("要变换的行数 = 54")
+    else:
+        parts.append("要变换的行数 = " + _one(_v))
+    # Output active pixels：要填值或数据，取实例值或占位符
+    _v = _get(values, "Output active pixels")
+    if _v in (None, ''):
+        parts.append("输出帧的水平大小 = 640")
+    else:
+        parts.append("输出帧的水平大小 = " + _one(_v))
+    # Output active lines：要填值或数据，取实例值或占位符
+    _v = _get(values, "Output active lines")
+    if _v in (None, ''):
+        parts.append("输出帧的垂直大小 = 700")
+    else:
+        parts.append("输出帧的垂直大小 = " + _one(_v))
+

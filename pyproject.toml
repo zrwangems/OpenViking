@@ -321,7 +321,8 @@ addopts = "-v --cov=openviking --cov-report=term-missing"
 
 [tool.ruff]
 line-length = 100
-exclude = ["third_party"]
+# slxkeydes/py 是脚本生成的块描述模块（一个 key 一个文件），不参与 lint / format
+exclude = ["third_party", "openviking/parse/parsers/matlab/slxkeydes/py"]
 target-version = "py310"
 
 [tool.ruff.lint]

@@ -1,0 +1,435 @@
+# -*- coding: utf-8 -*-
+# 由 scripts/matlab/gen_slxkeydes_py.py 依据 matlab/simulink/slxhelp 生成，请勿手改。
+# 文本来源：matlab/simulink/slxhelp/en/RF Blockset/Circuit Envelope/Elements/S_parameters.md
+"""块描述：S-parameters（RF Blockset，英文）。
+
+key 由块本身算出（source_type）；describe(values) 拿这一实例的参数值拼出
+模块表达式：做什么、端口、特性、每个参数取什么值。句子都取自帮助文档。
+"""
+from __future__ import annotations
+
+KEY = "S-parameters"
+TITLE = "S-parameters"
+TOOLBOX = "RF Blockset"
+KIND = "source_type"
+LANG = "en"
+SOURCE_DOCS = (
+    "RF Blockset/Circuit Envelope/Elements/S_parameters.md",
+)
+
+# 帮助原文：标题下的一句话用途
+SUMMARY = "Model S-parameter network"
+# 帮助原文：描述正文（段落与列表，压成一段）
+ABOUT = "The S-parameters block models a network defined by S-parameters in the RF Blockset™ circuit envelope simulation environment. The device can have up to 65 ports."
+
+# 端口：(名称, 方向, 说明)
+PORTS = (
+)
+
+PORT_LIMIT = 40
+
+# 帮助原文：模块特性（表格首列）
+TRAITS = ()
+
+# 参数：(实例参数名, 显示名, 含义, 类别, 文档默认值)
+# 类别：toggle 开关量 / choice 选择量 / value 要填值或数据 / action 按钮
+# 文档取值不在这里重复：每种取值都写在 _describe_params() 自己的分支上
+PARAMS = (
+    ("Data source", "Data source", "Data source", "choice", "Data file"),
+    ("Data file", "Data file", "Name of network parameter data file", "value", "simrfV2_unitygain.s2p"),
+    ("Network-parameter object", "Network-parameter object", "Network parameter objects as data source", "toggle", "off"),
+    ("Network parameter type", "Network parameter type", "Network parameter type", "choice", "S-parameters"),
+    ("Network-parameters", "Network-parameters", "Network parameter values", "value", "[0 0;1 0]"),
+    ("Frequency (dB)", "Frequency (dB)", "Frequency of network parameters 1e9", "value", "Hz"),
+    ("Reference Impedance(Ohm)", "Reference Impedance(Ohm)", "Reference impedance of network parameters", "value", "50"),
+    ("Use rational object", "Use rational object", "Rational object as data source", "toggle", "off"),
+    ("Residues", "Residues", "Residues in order of rational model", "value", "0"),
+    ("Poles", "Poles", "Residues in order of rational model", "value", "0"),
+    ("Direct feedthrough", "Direct feedthrough", "Direct feedthrough （0 0:1", "value", "0）"),
+    ("Simulate noise", "Simulate noise", "Simulate thermal noise waves", "toggle", "off"),
+    ("Ground and hide negative terminals", "Ground and hide negative terminals", "Ground RF circuit terminals", "toggle", "on"),
+    ("Modeling options", "Modeling options", "Model S-parameters", "choice", "Time domain"),
+    ("Fitting options", "Fitting options", "Rational fit fitting options", "choice", "Fit individually"),
+    ("Relative error desired (dB)", "Relative error desired (dB)", "Relative error acceptable for the rational fit", "value", "-40"),
+    ("Maximum number of poles", "Maximum number of poles", "Maximum number of poles", "value", "48"),
+    ("Automatically estimate impulse response duration", "Automatically estimate impulse response duration", "Automatically calculate impulse response", "toggle", "on"),
+    ("Impulse response duration", "Impulse response duration", "Impulse response duration", "value", "1e-10"),
+    ("Use only S-parameter magnitude with appropriate delay", "Use only S-parameter magnitude with appropriate delay", "Use only S-parameter magnitude with appropriate delay", "toggle", "off"),
+    ("Source of frequency data", "Source of frequency data", "Frequency data source", "choice", "Extracted from data source"),
+    ("Frequency data", "Frequency data", "Frequency data range", "value", "[1e9:1e6:3e9] Hz"),
+    ("Plot type", "Plot type", "Type of data plot", "choice", "X-Y plane"),
+    ("Parameter 1", "Parameter 1", "Type of S-Parameters to plot", "choice", "S11"),
+    ("Parameter 2", "Parameter 2", "Type of S-Parameters to plot", "choice", "None"),
+    ("Format1", "Format1", "Plot format Magnitude", "choice", "(decibels)"),
+    ("Format2", "Format2", "Plot format Magnitude", "choice", "(decibels)"),
+    ("Y-axis scale", "Y-axis scale", "Y-axis scale", "choice", "Linear"),
+    ("X-axis scale", "X-axis scale", "X-axis scale", "choice", "Linear"),
+    ("Plot", "Plot", "Plot specified data button", "action", None),
+)
+
+
+def _get(values, name):
+    """取实例参数值：参数名大小写、空白不敏感；没有就返回 None。"""
+    for key, value in (values or {}).items():
+        if str(key).strip().casefold() == name.casefold():
+            return value
+    return None
+
+
+def _on(value):
+    """开关量：实例里可能写 on/off、true/false、1/0。"""
+    return value is True or str(value).strip().casefold() in ("on", "1", "true", "yes", "开")
+
+
+def _same(value, wanted):
+    """选择量比较：忽略空白和大小写，Slx 与对话框的写法可能有空格差。"""
+    return "".join(str(value).split()).casefold() == "".join(wanted.split()).casefold()
+
+
+def _one(value):
+    """一个取值写进句子：压成一行，避免长表格把描述撑爆。"""
+    text = " ".join(str(value).split())
+    return text[:120].rstrip() + "…" if len(text) > 120 else text
+
+
+def _ports_text():
+    """端口一句：几个口、名字、方向与帮助原文的说明。"""
+    if not PORTS:
+        return "块无外部端口" if LANG == "zh" else "No external ports"
+    if LANG == "zh":
+        sides = {"input": "输入", "output": "输出", "conn": "连接输入", "lconn": "连接输入", "rconn": "连接输出"}
+        head = f"{len(PORTS)} 个端口"
+        joiner = "、"; sep = "；"
+    else:
+        sides = {"input": "input", "output": "output", "conn": "connection", "lconn": "connection", "rconn": "connection"}
+        head = f"{len(PORTS)} port(s)"
+        joiner = ", "; sep = "; "
+    groups = []
+    for name, direction, summary in PORTS:
+        text = _cut(summary.split(" | ")[0].rstrip("，,、;； "))
+        mark = (direction, text)
+        if groups and groups[-1][0] == mark:
+            groups[-1][1].append(name)
+        else:
+            groups.append([mark, [name]])
+    detail = []
+    for (direction, text), names in groups:
+        side = sides.get(direction, direction)
+        label = "、".join(names)
+        if text:
+            detail.append(f"{label}（{side}，{text}）" if LANG == "zh" else f"{label} ({side}: {text})")
+        else:
+            detail.append(f"{label}（{side}）" if LANG == "zh" else f"{label} ({side})")
+    return head + sep + joiner.join(detail)
+
+
+def _cut(text):
+    """端口说明取头一段，超长按词边界截断，不从词中间切。"""
+    if len(text) <= PORT_LIMIT:
+        return text
+    cut = text[:PORT_LIMIT]
+    space = cut.rfind(" ")
+    return cut[:space] if space > 12 else cut
+
+
+def _traits_text():
+    """特性一句：帮助页「模块特性」表里与行为有关的项。"""
+    if not TRAITS:
+        return ""
+    return ("特性：" if LANG == "zh" else "Characteristics: ") + ("、".join(TRAITS) if LANG == "zh" else ", ".join(TRAITS))
+
+
+def describe(values=None):
+    """按这一实例的参数值返回模块表达式（一段话）。"""
+    values = values or {}
+    parts = []
+    if SUMMARY:
+        parts.append(SUMMARY)
+    if ABOUT and ABOUT != SUMMARY:
+        parts.append(ABOUT)
+    parts.append(_ports_text())
+    traits = _traits_text()
+    if traits:
+        parts.append(traits)
+    _describe_params(values, parts)
+    return _join(parts)
+
+
+def _join(parts):
+    """句间用分号，去掉重复的句末标点，压成一行。"""
+    cleaned = []
+    for part in parts:
+        text = " ".join(str(part or "").split())
+        for mark in "。！？；，、：":
+            text = text.replace(mark + " ", mark)
+        if text and text[-1] in "。．.;；,，、":
+            if " = " not in text or text[-1] in "。．；，、":
+                text = text[:-1].rstrip()
+        if text:
+            cleaned.append(text)
+    if not cleaned:
+        return ""
+    sep = "；" if LANG == "zh" else "; "
+    end = "。" if LANG == "zh" else "."
+    return sep.join(cleaned) + end
+
+
+def _describe_params(values, parts):
+    """每个参数一段：开关量与选择量走文档取值分支，要填值的取实例值。"""
+    # Data source：选择量，按文档取值分支
+    _v = _get(values, "Data source")
+    if _v is None:
+        parts.append("Data source = Data file")
+    elif _same(_v, "Data file"):
+        parts.append("Data source = Data file")
+    elif _same(_v, "Network-parameters"):
+        parts.append("Data source = Network-parameters")
+    elif _same(_v, "Rational model"):
+        parts.append("Data source = Rational model")
+    else:
+        parts.append("Data source = " + _one(_v))
+    # Data file：要填值或数据，取实例值或占位符
+    _v = _get(values, "Data file")
+    if _v in (None, ''):
+        parts.append("Name of network parameter data file = simrfV2_unitygain.s2p")
+    else:
+        parts.append("Name of network parameter data file = " + _one(_v))
+    # Network-parameter object：开关量，if/else 分支
+    _v = _get(values, "Network-parameter object")
+    if _v is None:
+        parts.append("Network parameter objects as data source = off")
+    elif _on(_v):
+        parts.append("Network parameter objects as data source = on")
+    else:
+        parts.append("Network parameter objects as data source = off")
+    # Network parameter type：选择量，按文档取值分支
+    _v = _get(values, "Network parameter type")
+    if _v is None:
+        parts.append("Network parameter type = S-parameters")
+    elif _same(_v, "S-parameters"):
+        parts.append("Network parameter type = S-parameters")
+    elif _same(_v, "Y-parameters"):
+        parts.append("Network parameter type = Y-parameters")
+    elif _same(_v, "Z-parameters"):
+        parts.append("Network parameter type = Z-parameters")
+    else:
+        parts.append("Network parameter type = " + _one(_v))
+    # Network-parameters：要填值或数据，取实例值或占位符
+    _v = _get(values, "Network-parameters")
+    if _v in (None, ''):
+        parts.append("Network parameter values = [0 0;1 0]")
+    else:
+        parts.append("Network parameter values = " + _one(_v))
+    # Frequency (dB)：要填值或数据，取实例值或占位符
+    _v = _get(values, "Frequency (dB)")
+    if _v in (None, ''):
+        parts.append("Frequency of network parameters 1e9 = Hz")
+    else:
+        parts.append("Frequency of network parameters 1e9 = " + _one(_v))
+    # Reference Impedance(Ohm)：要填值或数据，取实例值或占位符
+    _v = _get(values, "Reference Impedance(Ohm)")
+    if _v in (None, ''):
+        parts.append("Reference impedance of network parameters = 50")
+    else:
+        parts.append("Reference impedance of network parameters = " + _one(_v))
+    # Use rational object：开关量，if/else 分支
+    _v = _get(values, "Use rational object")
+    if _v is None:
+        parts.append("Rational object as data source = off")
+    elif _on(_v):
+        parts.append("Rational object as data source = on")
+    else:
+        parts.append("Rational object as data source = off")
+    # Residues：要填值或数据，取实例值或占位符
+    _v = _get(values, "Residues")
+    if _v in (None, ''):
+        parts.append("Residues in order of rational model = 0")
+    else:
+        parts.append("Residues in order of rational model = " + _one(_v))
+    # Poles：要填值或数据，取实例值或占位符
+    _v = _get(values, "Poles")
+    if _v in (None, ''):
+        parts.append("Residues in order of rational model = 0")
+    else:
+        parts.append("Residues in order of rational model = " + _one(_v))
+    # Direct feedthrough：要填值或数据，取实例值或占位符
+    _v = _get(values, "Direct feedthrough")
+    if _v in (None, ''):
+        parts.append("Direct feedthrough （0 0:1 = 0）")
+    else:
+        parts.append("Direct feedthrough （0 0:1 = " + _one(_v))
+    # Simulate noise：开关量，if/else 分支
+    _v = _get(values, "Simulate noise")
+    if _v is None:
+        parts.append("Simulate thermal noise waves = off")
+    elif _on(_v):
+        parts.append("Simulate thermal noise waves = on")
+    else:
+        parts.append("Simulate thermal noise waves = off")
+    # Ground and hide negative terminals：开关量，if/else 分支
+    _v = _get(values, "Ground and hide negative terminals")
+    if _v is None:
+        parts.append("Ground RF circuit terminals = on")
+    elif _on(_v):
+        parts.append("Ground RF circuit terminals = on")
+    else:
+        parts.append("Ground RF circuit terminals = off")
+    # Modeling options：选择量，按文档取值分支
+    _v = _get(values, "Modeling options")
+    if _v is None:
+        parts.append("Model S-parameters = Time domain")
+    elif _same(_v, "Time domain"):
+        parts.append("Model S-parameters = Time domain")
+    elif _same(_v, "Frequency domain"):
+        parts.append("Model S-parameters = Frequency domain")
+    else:
+        parts.append("Model S-parameters = " + _one(_v))
+    # Fitting options：选择量，按文档取值分支
+    _v = _get(values, "Fitting options")
+    if _v is None:
+        parts.append("Rational fit fitting options = Fit individually")
+    elif _same(_v, "Fit individually"):
+        parts.append("Rational fit fitting options = Fit individually")
+    elif _same(_v, "Share poles by column"):
+        parts.append("Rational fit fitting options = Share poles by column")
+    elif _same(_v, "Share all poles"):
+        parts.append("Rational fit fitting options = Share all poles")
+    else:
+        parts.append("Rational fit fitting options = " + _one(_v))
+    # Relative error desired (dB)：要填值或数据，取实例值或占位符
+    _v = _get(values, "Relative error desired (dB)")
+    if _v in (None, ''):
+        parts.append("Relative error acceptable for the rational fit = -40")
+    else:
+        parts.append("Relative error acceptable for the rational fit = " + _one(_v))
+    # Maximum number of poles：要填值或数据，取实例值或占位符
+    _v = _get(values, "Maximum number of poles")
+    if _v in (None, ''):
+        parts.append("Maximum number of poles = 48")
+    else:
+        parts.append("Maximum number of poles = " + _one(_v))
+    # Automatically estimate impulse response duration：开关量，if/else 分支
+    _v = _get(values, "Automatically estimate impulse response duration")
+    if _v is None:
+        parts.append("Automatically calculate impulse response = on")
+    elif _on(_v):
+        parts.append("Automatically calculate impulse response = on")
+    else:
+        parts.append("Automatically calculate impulse response = off")
+    # Impulse response duration：要填值或数据，取实例值或占位符
+    _v = _get(values, "Impulse response duration")
+    if _v in (None, ''):
+        parts.append("Impulse response duration = 1e-10")
+    else:
+        parts.append("Impulse response duration = " + _one(_v))
+    # Use only S-parameter magnitude with appropriate delay：开关量，if/else 分支
+    _v = _get(values, "Use only S-parameter magnitude with appropriate delay")
+    if _v is None:
+        parts.append("Use only S-parameter magnitude with appropriate delay = off")
+    elif _on(_v):
+        parts.append("Use only S-parameter magnitude with appropriate delay = on")
+    else:
+        parts.append("Use only S-parameter magnitude with appropriate delay = off")
+    # Source of frequency data：选择量，按文档取值分支
+    _v = _get(values, "Source of frequency data")
+    if _v is None:
+        parts.append("Frequency data source = Extracted from data source")
+    elif _same(_v, "Extracted from data source"):
+        parts.append("Frequency data source = Extracted from data source")
+    elif _same(_v, "User-defined"):
+        parts.append("Frequency data source = User-defined")
+    else:
+        parts.append("Frequency data source = " + _one(_v))
+    # Frequency data：要填值或数据，取实例值或占位符
+    _v = _get(values, "Frequency data")
+    if _v in (None, ''):
+        parts.append("Frequency data range = [1e9:1e6:3e9] Hz")
+    else:
+        parts.append("Frequency data range = " + _one(_v))
+    # Plot type：选择量，按文档取值分支
+    _v = _get(values, "Plot type")
+    if _v is None:
+        parts.append("Type of data plot = X-Y plane")
+    elif _same(_v, "X-Y plane"):
+        parts.append("Type of data plot = X-Y plane")
+    elif _same(_v, "Polar plane"):
+        parts.append("Type of data plot = Polar plane")
+    elif _same(_v, "Z Smith chart"):
+        parts.append("Type of data plot = Z Smith chart")
+    elif _same(_v, "Y Smith chart"):
+        parts.append("Type of data plot = Y Smith chart")
+    elif _same(_v, "ZY Smith chart"):
+        parts.append("Type of data plot = ZY Smith chart")
+    else:
+        parts.append("Type of data plot = " + _one(_v))
+    # Parameter 1：选择量，按文档取值分支
+    _v = _get(values, "Parameter 1")
+    if _v is None:
+        parts.append("Type of S-Parameters to plot = S11")
+    elif _same(_v, "S11"):
+        parts.append("Type of S-Parameters to plot = S11")
+    elif _same(_v, "SNN"):
+        parts.append("Type of S-Parameters to plot = SNN")
+    else:
+        parts.append("Type of S-Parameters to plot = " + _one(_v))
+    # Parameter 2：选择量，按文档取值分支
+    _v = _get(values, "Parameter 2")
+    if _v is None:
+        parts.append("Type of S-Parameters to plot = None")
+    elif _same(_v, "None"):
+        parts.append("Type of S-Parameters to plot = None")
+    elif _same(_v, "SNN"):
+        parts.append("Type of S-Parameters to plot = SNN")
+    else:
+        parts.append("Type of S-Parameters to plot = " + _one(_v))
+    # Format1：选择量，按文档取值分支
+    _v = _get(values, "Format1")
+    if _v is None:
+        parts.append("Plot format Magnitude = (decibels)")
+    elif _same(_v, "(decibels)"):
+        parts.append("Plot format Magnitude = (decibels)")
+    elif _same(_v, "Angle(degrees)"):
+        parts.append("Plot format Magnitude = Angle(degrees)")
+    elif _same(_v, "Real"):
+        parts.append("Plot format Magnitude = Real")
+    elif _same(_v, "Imaginary"):
+        parts.append("Plot format Magnitude = Imaginary")
+    else:
+        parts.append("Plot format Magnitude = " + _one(_v))
+    # Format2：选择量，按文档取值分支
+    _v = _get(values, "Format2")
+    if _v is None:
+        parts.append("Plot format Magnitude = (decibels)")
+    elif _same(_v, "(decibels)"):
+        parts.append("Plot format Magnitude = (decibels)")
+    elif _same(_v, "Angle(degrees)"):
+        parts.append("Plot format Magnitude = Angle(degrees)")
+    elif _same(_v, "Real"):
+        parts.append("Plot format Magnitude = Real")
+    elif _same(_v, "Imaginary"):
+        parts.append("Plot format Magnitude = Imaginary")
+    else:
+        parts.append("Plot format Magnitude = " + _one(_v))
+    # Y-axis scale：选择量，按文档取值分支
+    _v = _get(values, "Y-axis scale")
+    if _v is None:
+        parts.append("Y-axis scale = Linear")
+    elif _same(_v, "Linear"):
+        parts.append("Y-axis scale = Linear")
+    elif _same(_v, "Logarithmic"):
+        parts.append("Y-axis scale = Logarithmic")
+    else:
+        parts.append("Y-axis scale = " + _one(_v))
+    # X-axis scale：选择量，按文档取值分支
+    _v = _get(values, "X-axis scale")
+    if _v is None:
+        parts.append("X-axis scale = Linear")
+    elif _same(_v, "Linear"):
+        parts.append("X-axis scale = Linear")
+    elif _same(_v, "Logarithmic"):
+        parts.append("X-axis scale = Logarithmic")
+    else:
+        parts.append("X-axis scale = " + _one(_v))
+    # Plot：按钮型，只有帮助说明
+    parts.append("Plot specified data")
+
